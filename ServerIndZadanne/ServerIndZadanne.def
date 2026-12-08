@@ -1,0 +1,9 @@
+LIBRARY "SERVER INDZADANNE" 
+DESCRIPTION 'SERVER INDZADANNE Windows Dynamic Link Library' 
+EXPORTS 
+
+
+DllGetClassObject PRIVATE 
+DllCanUnloadNow PRIVATE
+DllRegisterServer PRIVATE
+DllUnregisterServer PRIVATE
