@@ -14,66 +14,50 @@ int main(int argc, char* argv[])
 		printf("Unable to initialize COM \n");
 		return -1;
 	}
+
 	HRESULT hr;
 	CLSID clsid = CLSID_СIFN_07;
-	IFN_07* pMath;
+	IFN_07* pMath = NULL;
 
-	// Получить компонент CMath
-	hr = CoCreateInstance(clsid, NULL, CLSCTX_INPROC,
+	// Атрымліваем экзэмпляр COM-кампанента
+	hr = CoCreateInstance(clsid, NULL, CLSCTX_INPROC_SERVER,
 		IID_IFN_07, (void**)&pMath);
 
-
-	if (FAILED(hr))
+	if (FAILED(hr) || pMath == NULL)
 	{
-		printf("Unable to get CLSID from ProgID. HR = %X \n", hr);
+		printf("Failed to create server instance. HR = 0x%08X \n", hr);
+		CoUninitialize();
 		return -1;
 	}
 
-	IClassFactory* pCF;
-	// Получить фабрику класса для CMath
-	hr = CoCreateInstance(clsid, NULL, CLSCTX_INPROC,
-		IID_IFN_07, (void**)&pMath);
-	if (FAILED(hr))
-	{
-		printf("Failed to GetClassObject server instance. HR = %X \n", hr);
-		return -1;
-	}
-	
-	if (FAILED(hr))
-	{
-		printf("Failed to create server instance. HR =%X \n", hr);
-		return -1;
-	}
-	
-	float result1;
-	double result2;
+	float result1 = 0.0f;
+	double result2 = 0.0;
 	pMath->Fun71(20, 7, &result1);
 	printf("20 / 7 is %f \n", result1);
+
 	pMath->Fun72(200, 123, &result2);
 	printf("200 * 123 / 3.14 is %lf \n", result2);
 
+	// Запыт дадатковага інтэрфейсу IVer праз QueryInterface
 	IVer* pExtra = NULL;
-	hr = pMath->QueryInterface(IID_IVer, (void**)&pExtra); // Запыт новага фільтра	
+	hr = pMath->QueryInterface(IID_IVer, (void**)&pExtra);
 
-	if (SUCCEEDED(hr) && pExtra != NULL) {
+	if (SUCCEEDED(hr) && pExtra != NULL)
+	{
 		wchar_t* authorName = NULL;
-
-		// Перадаем прозвішча (першы параметр)
 		pExtra->GetAuthor((wchar_t*)L"Каханоўская К.Ю.", &authorName);
 
-		if (authorName) {
-			
+		if (authorName != NULL)
+		{
 			wprintf(L"%s\n", authorName);
-
-			// Вызваляем памяць
-			CoTaskMemFree(authorName);
+			CoTaskMemFree(authorName); // Вызваляем памяць, выдзеленую серверам
 		}
 		pExtra->Release();
 	}
-		
+
 	printf("Releasing instance \n");
 	pMath->Release();
-	printf("Shuting down COM\n");
+	printf("Shutting down COM\n");
 	CoUninitialize();
 	return 0;
 }
